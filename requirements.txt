@@ -1,0 +1,10 @@
+torch>=2.1
+torchaudio>=2.1
+numpy
+pyyaml
+tqdm
+soundfile
+librosa>=0.10
+pesq>=0.0.4
+pystoi>=0.4
+transformers>=4.40
