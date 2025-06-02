@@ -1,0 +1,15 @@
+device: cuda
+metrics: [pesq, stoi, si_sdr, mcd]
+
+dataset:
+  root: data/LibriSpeech/dev-clean
+  target_sr: 16000
+  max_items: 100
+
+codecs:
+  - name: encodec-24k-6kbps
+  - name: encodec-24k-1.5kbps
+  - name: dac-16k
+  - name: speechtokenizer-16k
+    kwargs:
+      ckpt_dir: checkpoints/speechtokenizer
