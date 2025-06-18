@@ -23,12 +23,20 @@ def _to_mono_np(x: torch.Tensor) -> np.ndarray:
 
 
 def pesq_score(ref: torch.Tensor, est: torch.Tensor, sr: int) -> float:
+    """PESQ is only defined for 8k (nb) and 16k (wb). Anything else -> resample."""
     if _pesq is None:
         raise ImportError("install pesq: pip install pesq")
-    mode = "wb" if sr == 16000 else "nb"
     r, e = _to_mono_np(ref), _to_mono_np(est)
     n = min(r.size, e.size)
-    return float(_pesq(sr, r[:n], e[:n], mode))
+    r, e = r[:n], e[:n]
+    if sr not in (8000, 16000):
+        # Fall back to 16k — cheaper than choking
+        import librosa
+        r = librosa.resample(r, orig_sr=sr, target_sr=16000)
+        e = librosa.resample(e, orig_sr=sr, target_sr=16000)
+        sr = 16000
+    mode = "wb" if sr == 16000 else "nb"
+    return float(_pesq(sr, r, e, mode))
 
 
 def stoi_score(ref: torch.Tensor, est: torch.Tensor, sr: int, extended: bool = False) -> float:
