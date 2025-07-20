@@ -11,6 +11,7 @@ import torch
 from .codecs.base import BaseCodec
 from .io import match_length
 from .metrics.reconstruction import pesq_score, si_sdr, stoi_score, mcd
+from .metrics.semantic import wer_between
 
 
 DEFAULT_METRICS = ["pesq", "stoi", "si_sdr"]
@@ -22,7 +23,7 @@ class Runner:
         self.metrics = metrics or DEFAULT_METRICS
         self.device = device
 
-    def _one(self, wav: torch.Tensor) -> dict:
+    def _one(self, wav: torch.Tensor, transcript: str | None = None) -> dict:
         wav = wav.to(self.device)
         t0 = time.time()
         out = self.codec.encode(wav.unsqueeze(0))
@@ -45,6 +46,8 @@ class Runner:
                     scores[m] = si_sdr(ref, est)
                 elif m == "mcd":
                     scores[m] = mcd(ref, est, sr)
+                elif m == "wer":
+                    scores[m] = wer_between(ref, est, sr, ground_truth=transcript)
                 else:
                     raise KeyError(m)
             except Exception as exc:  # noqa: BLE001 — one bad file shouldn't kill a run
@@ -57,7 +60,7 @@ class Runner:
         n = 0
         for sample in dataset:
             wav = sample["wav"]
-            sc = self._one(wav)
+            sc = self._one(wav, transcript=sample.get("transcript"))
             for k, v in sc.items():
                 if isinstance(v, (int, float)) and not np.isnan(v):
                     agg[k].append(v)
