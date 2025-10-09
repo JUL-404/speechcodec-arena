@@ -1,0 +1,12 @@
+# A tiny run you can do on a laptop without a GPU.
+device: cpu
+metrics: [stoi, si_sdr]  # skip PESQ/WER to keep it fast
+
+dataset:
+  root: data/LibriSpeech/dev-clean
+  target_sr: 16000
+  max_items: 10
+
+codecs:
+  - name: encodec-24k-6kbps
+  - name: encodec-24k-1.5kbps
