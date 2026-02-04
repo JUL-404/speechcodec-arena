@@ -25,6 +25,10 @@ class Runner:
 
     def _one(self, wav: torch.Tensor, transcript: str | None = None) -> dict:
         wav = wav.to(self.device)
+        # Drop very short clips — most metrics break on <250 ms
+        sr = self.codec.sample_rate
+        if wav.size(-1) < int(sr * 0.25):
+            return {}
         t0 = time.time()
         out = self.codec.encode(wav.unsqueeze(0))
         enc_t = time.time() - t0
