@@ -75,6 +75,33 @@ configs/
   small_cpu.yaml        # CPU, minimal metrics
 ```
 
+## Adding your own codec
+
+Create `sca/codecs/my_codec.py`:
+
+```python
+from ..registry import register_codec
+from .base import BaseCodec, CodecOutput
+
+class MyCodec(BaseCodec):
+    name = "my-codec"
+    sample_rate = 16000
+    n_codebooks = 4
+    codebook_size = 1024
+
+    @property
+    def frame_rate(self): return 50.0
+
+    def encode(self, wav): ...
+    def decode(self, tokens): ...
+
+@register_codec("my-codec")
+def _factory(**kw):
+    return MyCodec(**kw)
+```
+
+Then add `- name: my-codec` to your config.
+
 ## Caveats
 
 - We don't redistribute any model weights — you need to follow each codec's
