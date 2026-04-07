@@ -10,6 +10,7 @@ import yaml
 import sca.codecs.encodec  # noqa: F401
 import sca.codecs.dac  # noqa: F401
 import sca.codecs.speechtokenizer  # noqa: F401
+import sca.codecs.xcodec  # noqa: F401
 from sca import get_codec, list_codecs
 from sca.datasets import LibriSpeechSubset
 from sca.runner import Runner
