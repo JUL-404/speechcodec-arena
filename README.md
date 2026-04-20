@@ -5,7 +5,7 @@
 
 Comparing speech codecs usually means reading three different repos, three
 different inference scripts, and squinting at PESQ numbers that were computed
-on slightly different subsets. This project reduces that to one config file.
+on slightly different subsets. This project reduces that to one YAML file.
 
 ## Codecs supported
 
